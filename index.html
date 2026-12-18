@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alea iacta est</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/maquina.css">
+  <link rel="stylesheet" href="css/notas.css">
+  <link rel="stylesheet" href="css/orden.css">
+  <link rel="stylesheet" href="css/importar.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Cabecera: marca y controles generales -->
+    <header class="cabecera">
+      <div class="marca">
+        <h1>Alea iacta est</h1>
+        <p>Presentaciones de prácticas</p>
+      </div>
+      <label class="campo">Alumnos <input id="campo-alumnos" type="text" value="" inputmode="numeric" autocomplete="off"></label>
+      <button id="boton-importar" type="button">Importar lista</button>
+      <button id="boton-sonido" type="button">Silenciar</button>
+      <!-- Fallo de guardado cuando el panel, que es quien lo dice, está oculto -->
+      <span id="aviso-cabecera" class="aviso-cabecera" role="status"></span>
+      <button id="boton-notas" type="button">Ocultar notas</button>
+      <button id="boton-exportar" class="principal" type="button">Exportar .md</button>
+    </header>
+
+    <main>
+      <!-- Tragaperras: cabina y palanca. Lo que cambia lo pinta js/vista -->
+      <section class="maquina" aria-label="Tragaperras">
+        <div class="cabina">
+          <!-- Letrero con bombillas arriba y abajo -->
+          <div class="letrero">
+            <div class="bombillas"></div>
+            <h2 class="rotulo"><span aria-hidden="true">★</span>ALEA<span aria-hidden="true">★</span></h2>
+            <div class="bombillas"></div>
+          </div>
+
+          <!-- Rodillos: flechas y dígitos vecinos son adorno y no se leen en voz alta -->
+          <div class="ventana">
+            <div class="flecha" aria-hidden="true"></div>
+            <div id="rodillo-decenas" class="rodillo">
+              <span class="vecino arriba" aria-hidden="true">9</span>
+              <span class="digito">0</span>
+              <span class="vecino abajo" aria-hidden="true">1</span>
+            </div>
+            <div id="rodillo-unidades" class="rodillo">
+              <span class="vecino arriba" aria-hidden="true">9</span>
+              <span class="digito">0</span>
+              <span class="vecino abajo" aria-hidden="true">1</span>
+            </div>
+            <div class="flecha derecha" aria-hidden="true"></div>
+          </div>
+
+          <!-- Nombre de quien presenta; clase "largo" para 25-40 caracteres y "muy-largo" para más de 40 -->
+          <div id="marcador" class="marcador">¡A jugar!</div>
+
+          <!-- Mando: cuántos quedan, Tirar y atajo de teclado; cuando han presentado todos,
+               Exportar ocupa el sitio del atajo -->
+          <div class="mando">
+            <p class="quedan">Quedan <strong id="contador-quedan"></strong></p>
+            <button id="boton-tirar" class="tirar" type="button">TIRAR</button>
+            <p id="ayuda-tirar" class="ayuda">o pulsa <kbd>Espacio</kbd></p>
+            <button id="boton-exportar-final" class="principal exportar-final" type="button" hidden>Exportar .md</button>
+          </div>
+        </div>
+
+        <!-- Palanca: botón real; el SVG va en línea para montar su base sobre la cabina -->
+        <button id="boton-palanca" class="palanca" type="button" aria-label="Tirar de la palanca">
+          <svg viewBox="0 0 84 300" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="palanca-cromo" x1="0" x2="1">
+                <stop offset="0" stop-color="#686d82"/>
+                <stop offset=".4" stop-color="#fff"/>
+                <stop offset="1" stop-color="#5a5f73"/>
+              </linearGradient>
+              <radialGradient id="palanca-bola" cx=".35" cy=".3" r=".75">
+                <stop offset="0" stop-color="#ffb3c1"/>
+                <stop offset=".25" stop-color="#ff2e63"/>
+                <stop offset="1" stop-color="#75001f"/>
+              </radialGradient>
+            </defs>
+            <!-- Base fija: placa, tornillos, soporte y pivote -->
+            <rect x="0" y="180" width="18" height="110" rx="4" fill="url(#palanca-cromo)" stroke="#1a0826" stroke-width="2"/>
+            <circle cx="9" cy="192" r="4" fill="#4a4e60"/>
+            <circle cx="9" cy="278" r="4" fill="#4a4e60"/>
+            <rect x="16" y="208" width="24" height="54" rx="6" fill="url(#palanca-cromo)" stroke="#1a0826" stroke-width="2"/>
+            <path d="M36 235H48" stroke="#a3a9bd" stroke-width="22" stroke-linecap="round"/>
+            <!-- Piezas móviles, separadas para animarlas al tirar -->
+            <g class="palanca-eje">
+              <rect x="40" y="55" width="16" height="188" rx="8" fill="url(#palanca-cromo)"/>
+            </g>
+            <g class="palanca-bola">
+              <circle cx="48" cy="40" r="33" fill="url(#palanca-bola)"/>
+            </g>
+          </svg>
+        </button>
+      </section>
+
+      <!-- Panel de notas de quien presenta; vacío y desactivado mientras no haya nadie.
+           Nace oculto para que, si se dejó así, no llegue a verse al cargar -->
+      <aside id="panel-notas" class="notas" aria-label="Notas de corrección" hidden>
+        <h2 id="titulo-notas" hidden></h2>
+        <div class="linea">
+          <label for="campo-notas">Notas de corrección</label>
+          <span id="estado-guardado" class="guardado" role="status"></span>
+        </div>
+        <textarea id="campo-notas" aria-describedby="titulo-notas" disabled></textarea>
+        <label class="nota">Nota (opcional) <input id="campo-nota" type="text" value="" inputmode="decimal" autocomplete="off" disabled></label>
+        <div class="acciones">
+          <button id="boton-devolver" type="button" disabled>Devolver al bombo</button>
+          <button id="boton-guardar" class="principal" type="button" disabled>Guardar y siguiente</button>
+        </div>
+        <p class="privado">Se guardan en este navegador. Nada sale de él.</p>
+      </aside>
+    </main>
+
+    <!-- Orden de hoy: leyenda, Reiniciar y una ficha por alumno (solo las de "ya presentó" son botón);
+         con 18 alumnos o más, .app lleva la clase "densa" -->
+    <section class="orden" aria-labelledby="titulo-orden">
+      <div class="orden-cabecera">
+        <h2 id="titulo-orden">Orden de hoy</h2>
+        <ul class="leyenda">
+          <li><span class="muestra ahora" aria-hidden="true"></span>Ahora</li>
+          <li><span class="muestra ya" aria-hidden="true"></span>Ya presentó</li>
+          <li><span class="muestra bombo" aria-hidden="true"></span>En el bombo</li>
+        </ul>
+        <button id="boton-reiniciar" type="button">Reiniciar</button>
+      </div>
+      <div id="fichas-orden" class="fichas"></div>
+    </section>
+  </div>
+
+  <!-- Importar lista: diálogo nativo, que ya retiene el foco y se cierra con Esc -->
+  <dialog id="dialogo-importar" class="importar" aria-labelledby="titulo-importar" aria-describedby="ayuda-importar">
+    <h2 id="titulo-importar">Importar lista</h2>
+    <p id="ayuda-importar">Pega dos columnas desde Excel o líneas número,nombre. Máximo 120 alumnos.</p>
+    <label for="campo-lista">Lista de alumnos</label>
+    <textarea id="campo-lista" spellcheck="false"></textarea>
+    <div class="importar-acciones">
+      <button id="boton-cancelar-importar" type="button">Cancelar</button>
+      <button id="boton-confirmar-importar" class="principal" type="button">Importar</button>
+    </div>
+  </dialog>
+
+  <!-- Resultado del sorteo para el lector de pantalla: solo se rellena cuando paran los rodillos -->
+  <p id="anuncio-sorteo" class="oculto" role="status"></p>
+
+  <!-- Scripts clásicos: los módulos no cargan al abrir con file:// -->
+  <script src="js/logica/alumnos.js"></script>
+  <script src="js/logica/bombo.js"></script>
+  <script src="js/logica/notas.js"></script>
+  <script src="js/logica/almacen.js"></script>
+  <script src="js/logica/exportar.js"></script>
+  <script src="js/vista/pantalla.js"></script>
+  <script src="js/vista/tragaperras.js"></script>
+  <script src="js/vista/sonido.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

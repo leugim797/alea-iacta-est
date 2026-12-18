@@ -1,0 +1,52 @@
+/* Diálogo de importar. El margen se repone porque el reinicio general descentraría el diálogo */
+.importar {
+  width: 36rem;
+  max-height: calc(100vh - 2.5rem);
+  margin: auto;
+  padding: 1.25rem;
+  overflow: auto;
+  border: .125rem solid var(--magenta);
+  border-radius: .875rem;
+  background: var(--panel);
+  color: var(--texto);
+}
+
+/* Solo con [open]: fijar display siempre enseñaría el diálogo cerrado */
+.importar[open] {
+  display: flex;
+  flex-direction: column;
+  gap: .625rem;
+}
+
+/* El color de sala casi opaco deja claro que lo de detrás no responde */
+.importar::backdrop {
+  background: rgb(11 6 20 / .8);
+}
+
+.importar h2 {
+  color: var(--oro);
+  font: 400 1.3125rem/1.2 var(--f-rotulo);
+}
+
+.importar p {
+  color: var(--texto-suave);
+  font-size: .9375rem;
+}
+
+/* Alto fijo: una lista larga se desplaza dentro del campo, no la página */
+.importar textarea {
+  flex: none;
+  height: 17.5rem;
+  padding: .625rem .875rem;
+  border: .125rem solid var(--borde);
+  border-radius: .625rem;
+  background: var(--fondo);
+  font: 400 1.0625rem/1.45 var(--f-texto);
+  resize: none;
+}
+
+.importar-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: .625rem;
+}

@@ -1,0 +1,197 @@
+/* Fuentes de rótulo (OFL) guardadas en el proyecto: la app funciona sin internet */
+@font-face {
+  font-family: "Bungee";
+  src: url("../fuentes/Bungee-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Bungee Shade";
+  src: url("../fuentes/BungeeShade-Regular.ttf") format("truetype");
+}
+
+/* Un solo tema: colores y tipografías de DESIGN.md */
+:root {
+  --fondo: #0b0614;
+  --panel: #170d29;
+  --panel-alto: #2a1848;
+  --borde: #8a6bb8;
+  --neon: #ff2e63;
+  --magenta: #d926a9;
+  --oro: #ffcc33;
+  --oro-claro: #ffe58a;
+  --texto: #f8f2ff;
+  --texto-suave: #c9bbe0;
+  --tinta: #1a0826;
+  --rodillo: #fbf7ff;
+  --digito: #b0003a;
+  --tirar: #cc0f3d;
+  --tirar-hover: #a50a30;
+  --exito: #5cf2a0;
+  --ya: #b9a9d6;
+  --apagado: #2a2038;
+  --apagado-texto: #a99bc2;
+  --cromo: linear-gradient(180deg, #fff, #a3a9bd 28%, #eef0f7 50%, #686d82 80%, #d3d7e4);
+  --f-letrero: "Bungee Shade", "Bungee", Impact, sans-serif;
+  --f-rotulo: "Bungee", Impact, sans-serif;
+  --f-texto: system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Escala a la ventana sin deformar: 1rem = 16 unidades de un lienzo de 1366 de ancho y 700 de alto mínimo.
+   Por eso toda medida va en rem. */
+html {
+  font-size: min(1.1713vw, 2.2857vh);
+}
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font: 1rem/1.35 var(--f-texto);
+}
+
+/* Rejilla general: cabecera, zona central (máquina y notas) y «Orden de hoy» a lo ancho */
+.app {
+  width: 100%;
+  height: 100vh;
+  padding: .625rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: .625rem;
+  background: radial-gradient(ellipse 47.5rem 32.5rem at 33% 40%, #3a0f52 0, transparent 70%), var(--fondo);
+}
+
+/* min-height: 0 deja que el alto sobrante lo repartan los hijos sin provocar scroll */
+main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2.12fr) minmax(26.25rem, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: .875rem;
+}
+
+.maquina {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+}
+
+.notas,
+.orden {
+  background: var(--panel);
+  border: .125rem solid var(--magenta);
+  border-radius: .875rem;
+}
+
+.notas {
+  min-height: 0;
+}
+
+/* Cabecera: la marca empuja los controles a la derecha */
+.cabecera {
+  flex: none;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+}
+
+.marca {
+  margin-right: auto;
+}
+
+.marca h1 {
+  color: var(--oro);
+  font: 400 1.5rem/1 var(--f-rotulo);
+}
+
+.marca p {
+  margin-top: .1875rem;
+  color: var(--texto-suave);
+  font-size: .9375rem;
+}
+
+/* Aviso de fallo con las notas ocultas, en una sola línea. Vacío no usa display:none, que lo
+   sacaría del lector de pantalla: solo anula el hueco que le daría la cabecera */
+.aviso-cabecera {
+  color: var(--oro);
+  font-size: .9375rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.aviso-cabecera:empty {
+  margin-right: -.625rem;
+}
+
+/* Botones y campos comparten medidas para alinearse entre sí */
+button,
+input,
+textarea,
+.campo {
+  color: var(--texto);
+  font: 600 1rem var(--f-texto);
+}
+
+button,
+.campo {
+  height: 2.75rem;
+  padding: 0 1rem;
+  border: .125rem solid var(--borde);
+  border-radius: .625rem;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--panel-alto);
+}
+
+.principal {
+  border-color: var(--oro);
+  background: var(--oro);
+  color: var(--tinta);
+}
+
+.principal:hover:not(:disabled) {
+  background: var(--oro-claro);
+}
+
+/* El borde discontinuo distingue el desactivado sin depender del color */
+button:disabled {
+  border: .125rem dashed var(--borde);
+  background: var(--apagado);
+  color: var(--apagado-texto);
+  box-shadow: none;
+  cursor: default;
+}
+
+.campo {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  cursor: text;
+}
+
+.campo input {
+  width: 3rem;
+  border: 0;
+  background: none;
+  font: 1.25rem var(--f-rotulo);
+  text-align: right;
+}
+
+/* En modo denso el número de alumnos puede tener 3 cifras */
+.densa .campo input {
+  width: 3.5rem;
+}
+
+/* Foco blanco y separado: se ve sobre todos los fondos, también proyectado */
+:focus-visible {
+  outline: .1875rem solid #fff;
+  outline-offset: .1875rem;
+}

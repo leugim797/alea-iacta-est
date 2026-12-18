@@ -1,0 +1,444 @@
+/* Cabina: ocupa el hueco hasta su máximo; el brillo de neón la hace protagonista */
+.cabina {
+  flex: 1;
+  max-width: 56.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: .5rem .875rem .625rem;
+  border: .25rem solid var(--neon);
+  border-radius: 2.75rem 2.75rem 1.125rem 1.125rem;
+  background: linear-gradient(90deg, #3d0a45, #7a1262 14%, #4a0b4e 50%, #7a1262 86%, #3d0a45);
+  box-shadow: 0 0 0 .1875rem #f1d3ff, 0 0 1.375rem .25rem rgba(255, 46, 99, .65);
+}
+
+/* Letrero: el rótulo entre dos filas de bombillas, sin línea inferior */
+.letrero {
+  position: relative;
+  flex: none;
+  height: 5.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: .3125rem 0;
+  border: .125rem solid var(--oro);
+  border-radius: 2.125rem 2.125rem .625rem .625rem;
+  background: var(--fondo);
+}
+
+/* Las dos filas son idénticas: "round" deja bombillas enteras y alineadas */
+.bombillas {
+  height: .875rem;
+  margin: 0 1.75rem;
+  background: radial-gradient(circle, #fff 0 .125rem, var(--oro-claro) .1875rem .3125rem, rgba(255, 204, 51, .35) .375rem, transparent .4375rem) left top / 1.875rem 100% round;
+}
+
+/* Celebración: las dos filas parpadean a la vez, 2 veces por segundo, sin moverse; acaba a los 2 s */
+.letrero.celebrando .bombillas {
+  animation: parpadear .5s steps(1) 4;
+}
+
+@keyframes parpadear {
+  50% { opacity: .25; }
+}
+
+/* El confeti se recorta en el letrero (lejos del número y del nombre) y deja pasar los clics */
+.confeti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Caída más retraso máximo (1,4 + 0,6 s) no pasan de 2 s */
+.confeti span {
+  position: absolute;
+  top: -.875rem;
+  width: .5rem;
+  height: .875rem;
+  background: var(--oro);
+  animation: caer 1.4s linear both;
+}
+
+.confeti span:nth-child(4n + 2) {
+  background: var(--neon);
+}
+
+.confeti span:nth-child(4n + 3) {
+  background: var(--exito);
+}
+
+.confeti span:nth-child(4n) {
+  background: var(--texto);
+}
+
+@keyframes caer {
+  to { transform: translateY(6.875rem) rotate(540deg); }
+}
+
+.rotulo {
+  color: var(--oro-claro);
+  font: 400 2.875rem/2.875rem var(--f-letrero);
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 .375rem var(--neon), 0 0 1.125rem var(--neon), 0 0 1.875rem var(--magenta);
+}
+
+/* Las estrellas van en la fuente de texto, más pequeñas y centradas a ojo */
+.rotulo span {
+  margin: 0 .5rem;
+  color: var(--oro);
+  font: 2rem var(--f-texto);
+  vertical-align: .5rem;
+}
+
+/* Ventana cromada: se queda con el alto sobrante de la cabina */
+.ventana {
+  flex: 1;
+  min-height: 9.125rem;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 15rem) minmax(0, 15rem) 1.5rem;
+  grid-template-rows: 100%;
+  justify-content: center;
+  gap: .625rem;
+  padding: .5rem;
+  border-radius: 1rem;
+  background: var(--cromo);
+}
+
+/* Flechas de premio a los lados, sin cruzar los números */
+.flecha {
+  align-self: center;
+  width: 0;
+  height: 0;
+  border: 1.125rem solid transparent;
+  border-right: 0;
+  border-left: 1.5rem solid var(--tirar);
+}
+
+.flecha.derecha {
+  border-left: 0;
+  border-right: 1.5rem solid var(--tirar);
+}
+
+/* El tamaño del dígito depende del alto del propio rodillo; el degradado simula el cilindro */
+.rodillo {
+  container-type: size;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border: .25rem solid var(--tinta);
+  border-radius: .625rem;
+  background: linear-gradient(180deg, #4b4360, #cfc8dc 14%, var(--rodillo) 28%, var(--rodillo) 72%, #cfc8dc 86%, #4b4360);
+}
+
+.digito {
+  color: var(--digito);
+  font: 400 min(82cqh, 8.75rem)/1 var(--f-rotulo);
+}
+
+/* Dígitos vecinos asomando arriba y abajo, atenuados para no competir con el resultado */
+.vecino {
+  position: absolute;
+  left: 0;
+  right: 0;
+  color: rgba(26, 8, 38, .35);
+  font: 2.5rem/1 var(--f-rotulo);
+  text-align: center;
+}
+
+.vecino.arriba {
+  top: -1.25rem;
+}
+
+.vecino.abajo {
+  bottom: -1.25rem;
+}
+
+/* Giro: las cifras bajan y se emborronan; dura lo mismo que el cambio de dígito en tragaperras.js */
+.rodillo.girando span {
+  filter: blur(.0625rem);
+  animation: rodar 80ms linear infinite;
+}
+
+@keyframes rodar {
+  from { transform: translateY(-.75rem); }
+  to { transform: translateY(.75rem); }
+}
+
+/* Movimiento reducido: tragaperras.js ya no lo arranca; esto cubre que se active a medias */
+@media (prefers-reduced-motion: reduce) {
+  .rodillo.girando span {
+    filter: none;
+    animation: none;
+  }
+
+  .letrero.celebrando .bombillas {
+    animation: none;
+  }
+
+  .confeti {
+    display: none;
+  }
+}
+
+/* Marcador del nombre: alto fijo para que la máquina no salte; los nombres largos bajan de cuerpo */
+.marcador {
+  flex: none;
+  height: 4.75rem;
+  display: grid;
+  place-items: center;
+  padding: 0 1rem;
+  border: .1875rem solid var(--oro);
+  border-radius: .75rem;
+  background: var(--fondo);
+  color: var(--oro);
+  font: 400 2.75rem/1.1 var(--f-rotulo);
+  text-align: center;
+  text-shadow: 0 0 .5rem rgba(255, 204, 51, .4);
+}
+
+.marcador.largo {
+  font-size: 1.875rem;
+}
+
+/* Más de 40 caracteres */
+.marcador.muy-largo {
+  font-size: 1.5625rem;
+  line-height: 1.12;
+}
+
+/* Mando: las columnas laterales iguales dejan Tirar centrado */
+.mando {
+  flex: none;
+  height: 5.375rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1.125rem;
+  border: .1875rem solid #cfd3e0;
+  border-radius: .875rem;
+  background: var(--panel);
+}
+
+.quedan {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.quedan strong {
+  color: var(--oro);
+  font: 400 2.625rem/1 var(--f-rotulo);
+}
+
+.tirar {
+  width: 14.75rem;
+  height: 4.125rem;
+  border: .3125rem solid var(--oro);
+  border-radius: 2.5rem;
+  background: var(--tirar);
+  color: #fff;
+  font: 400 2rem var(--f-rotulo);
+  box-shadow: 0 .375rem 0 #5c0620, 0 0 1rem rgba(255, 46, 99, .7);
+}
+
+.tirar:hover:not(:disabled) {
+  background: var(--tirar-hover);
+}
+
+.ayuda {
+  justify-self: end;
+  color: var(--texto-suave);
+}
+
+/* Con el bombo vacío ocupa la columna de la ayuda, pegado a la derecha como ella */
+.exportar-final {
+  justify-self: end;
+}
+
+kbd {
+  display: inline-block;
+  margin-left: .25rem;
+  padding: .1875rem .625rem;
+  border: .125rem solid var(--borde);
+  border-radius: .375rem;
+  color: var(--texto);
+  font: 600 .9375rem var(--f-texto);
+}
+
+/* Palanca: la base monta sobre el borde de la cabina para que parezca atornillada */
+.palanca {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  align-self: center;
+  width: 5.25rem;
+  height: min(18.75rem, 100%);
+  margin-left: -.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* Sin el fondo de hover de los demás botones: aquí solo se ilumina el dibujo */
+.palanca:hover:not(:disabled) {
+  background: none;
+  filter: brightness(1.2);
+}
+
+.palanca svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Sin nada que sortear: se apaga el dibujo, sin la caja de los demás botones desactivados */
+.palanca:disabled {
+  border: 0;
+  background: none;
+  filter: grayscale(1) brightness(.6);
+  cursor: default;
+}
+
+/* Tirón hacia el usuario, visto de frente: el eje se acorta y la bola baja y se acerca.
+   Los px de los orígenes y de translateY son unidades del viewBox, no de pantalla.
+   Las dos animaciones comparten duración, curva y porcentajes para que eje y bola no se separen */
+.palanca-eje,
+.palanca-bola {
+  transform-box: view-box;
+}
+
+/* El eje se encoge hacia el pivote; la bola crece desde su centro, así su recorrido lo marca solo translateY */
+.palanca-eje {
+  transform-origin: 48px 235px;
+}
+
+.palanca-bola {
+  transform-origin: 48px 40px;
+}
+
+.palanca.tirando .palanca-eje {
+  animation: tirar-eje .6s ease-in-out;
+}
+
+.palanca.tirando .palanca-bola {
+  animation: tirar-bola .6s ease-in-out;
+}
+
+/* Bajada de 0,25 s y vuelta de 0,35 s, pasándose un poco del reposo antes de asentarse */
+@keyframes tirar-eje {
+  0%, 100% { transform: scaleY(1); }
+  41.667% { transform: scaleY(.25); }
+  82% { transform: scaleY(1.023); }
+}
+
+/* Escala máxima 1,08 y rebote de 5 unidades: la bola no sale del viewBox ni por el lado ni por arriba */
+@keyframes tirar-bola {
+  0%, 100% { transform: translateY(0) scale(1); }
+  41.667% { transform: translateY(160px) scale(1.08); }
+  82% { transform: translateY(-5px) scale(1); }
+}
+
+/* Movimiento reducido: mismos selectores que las animaciones y detrás de ellas, para ganarles a igual especificidad */
+@media (prefers-reduced-motion: reduce) {
+  .palanca.tirando .palanca-eje,
+  .palanca.tirando .palanca-bola {
+    animation: none;
+  }
+}
+
+/* Modo denso (18 alumnos o más): la máquina se encoge para dejar sitio a las filas de fichas */
+.densa .cabina {
+  border-radius: 2.5rem 2.5rem 1.125rem 1.125rem;
+}
+
+.densa .letrero {
+  height: 4.375rem;
+  padding: .1875rem 0;
+  border-radius: 1.875rem 1.875rem .625rem .625rem;
+}
+
+.densa .bombillas {
+  height: .75rem;
+  background: radial-gradient(circle, #fff 0 .125rem, var(--oro-claro) .1875rem .25rem, rgba(255, 204, 51, .35) .3125rem, transparent .375rem) left top / 1.75rem 100% round;
+}
+
+.densa .rotulo {
+  font-size: 2.25rem;
+  line-height: 2.25rem;
+}
+
+.densa .rotulo span {
+  margin: 0 .5rem;
+  font-size: 1.625rem;
+  vertical-align: .375rem;
+}
+
+.densa .ventana {
+  min-height: 7.375rem;
+}
+
+/* Más de 99 alumnos: tercer rodillo, más estrechos */
+.densa .ventana.tres-rodillos {
+  grid-template-columns: 1.5rem repeat(3, minmax(0, 11.25rem)) 1.5rem;
+}
+
+.densa .flecha {
+  border-width: 1rem 0 1rem 1.375rem;
+}
+
+.densa .flecha.derecha {
+  border-width: 1rem 1.375rem 1rem 0;
+}
+
+.densa .rodillo {
+  background: linear-gradient(180deg, #4b4360, #cfc8dc 12%, var(--rodillo) 24%, var(--rodillo) 76%, #cfc8dc 88%, #4b4360);
+}
+
+.densa .digito {
+  font-size: min(88cqh, 7.1875rem);
+}
+
+.densa .vecino {
+  display: none;
+}
+
+.densa .marcador {
+  height: 4.375rem;
+}
+
+.densa .marcador.largo {
+  font-size: 1.5625rem;
+  line-height: 1.12;
+}
+
+.densa .mando {
+  height: 4.5rem;
+}
+
+.densa .quedan strong {
+  font-size: 2.125rem;
+}
+
+.densa .tirar {
+  width: 13.75rem;
+  height: 3.5rem;
+  border-width: .25rem;
+  border-radius: 1.875rem;
+  font-size: 1.75rem;
+  box-shadow: 0 .25rem 0 #5c0620, 0 0 .875rem rgba(255, 46, 99, .7);
+}
+
+/* La regla densa pesa más que button:disabled: hay que devolverle el borde fino y quitarle el brillo */
+.densa .tirar:disabled {
+  border-width: .125rem;
+  box-shadow: none;
+}
